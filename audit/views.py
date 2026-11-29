@@ -223,7 +223,7 @@ def accounts(request):
             user=form.save(commit=False); user.is_staff=form.cleaned_data['administrator']; user.save()
             if form.cleaned_data['customer']: form.cleaned_data['customer'].members.add(user)
             messages.success(request,'Account created. Share credentials with the intended customer securely.'); return redirect('accounts')
-    return render(request,'audit/accounts.html',{'form':form,'customers':Customer.objects.prefetch_related('members'),'existing_users':User.objects.order_by('username')[:100]})
+    return render(request,'audit/accounts.html',{'form':form,'customers':Customer.objects.prefetch_related('members','invitations'),'existing_users':User.objects.order_by('username')[:100]})
 
 @login_required
 @require_POST
