@@ -86,22 +86,26 @@ class AccountStatusForm(forms.ModelForm):
 
 
 class MembershipForm(forms.Form):
-    """Form for adding/removing members from customer organizations."""
+    """Add/remove an existing user in the URL-scoped customer organization."""
     action = forms.ChoiceField(choices=[('added', 'Add member'), ('removed', 'Remove member')])
     user = forms.ModelChoiceField(queryset=User.objects.all(), required=True, empty_label="Select a user")
-    customer = forms.ModelChoiceField(queryset=Customer.objects.all(), required=True)
+
+    def __init__(self, *args, customer=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.customer = customer
 
     def clean(self):
-        cleaned_data = super().clean()
-        action = cleaned_data.get('action')
-        user = cleaned_data.get('user')
-        customer = cleaned_data.get('customer')
-
-        # Prevent adding same user twice to same customer
-        if action == 'added' and CustomerMembership.objects.filter(customer=customer, user=user).exists():
-            raise forms.ValidationError(f"User {user.username} is already a member of {customer.name}.")
-
-        return cleaned_data
+        cleaned = super().clean()
+        action = cleaned.get('action')
+        user = cleaned.get('user')
+        if not self.customer or not user or not action:
+            return cleaned
+        already_member = self.customer.members.filter(pk=user.pk).exists()
+        if action == 'added' and already_member:
+            raise forms.ValidationError("This account is already a member.")
+        if action == 'removed' and not already_member:
+            raise forms.ValidationError("This account is not a member.")
+        return cleaned
 
 
 class AdminActionForm(forms.ModelForm):
