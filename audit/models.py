@@ -1,5 +1,5 @@
 import uuid
-from django.db import models
+from django.db import models, transaction
 from django.db.models.functions import Lower
 from django.utils import timezone
 from django.contrib.auth.models import User
@@ -95,28 +95,29 @@ class AccountInvitation(models.Model):
     def is_expired(self):
         return timezone.now() > self.expires_at
 
-    def accept_invitation(self, password):
-        """Accept invitation and create account."""
-        if self.status != 'pending' or self.is_expired:
-            raise ValueError("Invitation not available")
+    def accept_invitation(self, user):
+        """Claim once and attach a newly validated, unsaved creator account.
 
-        # Create user with provided password
-        from django.contrib.auth import get_user_model
-        User = get_user_model()
-        user, created = User.objects.get_or_create(username=self.email.split('@')[0], defaults={'email': self.email})
-        if created:
-            user.set_password(password)
-
-        # Add to customer members
-        self.customer.members.add(user)
-
-        # Update invitation status
+        Callers must validate username/password through UserCreationForm first.
+        Never attach a pre-existing account, reuse a username derived from email,
+        or promote an invited creator to staff.
+        """
+        if user.pk is not None or user.is_staff or user.is_superuser:
+            raise ValueError("Invitation requires a new, unprivileged account.")
+        if user.email.casefold() != self.email.casefold():
+            raise ValueError("Invitation email does not match.")
+        with transaction.atomic():
+            if User.objects.filter(email__iexact=self.email).exists():
+                raise ValueError("An account with this email already exists.")
+            updated = AccountInvitation.objects.filter(
+                pk=self.pk, status='pending', expires_at__gt=timezone.now()
+            ).update(status='accepted', accepted_at=timezone.now())
+            if updated != 1:
+                raise ValueError("Invitation is expired, revoked, or already accepted.")
+            user.save()
+            self.customer.members.add(user)
         self.status = 'accepted'
-        self.accepted_at = timezone.now()
-        self.save()
-
         return user
-
 
 class AccountResetToken(models.Model):
     """Password reset token for account recovery."""
