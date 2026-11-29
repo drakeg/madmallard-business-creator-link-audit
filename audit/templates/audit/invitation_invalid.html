@@ -1,0 +1,5 @@
+{% extends 'audit/base.html' %}{% block content %}
+<p class="eyebrow">Private creator invitation</p>
+<h1>Invitation unavailable</h1>
+<section class="card"><p role="alert">This invitation has expired, was revoked, or has already been accepted. Ask an administrator for a new private link.</p><a href="{% url 'login' %}">Return to sign in</a></section>
+{% endblock %}
