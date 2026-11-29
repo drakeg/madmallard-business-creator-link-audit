@@ -230,7 +230,6 @@ class CustomerMembership(models.Model):
 
     class Meta:
         ordering = ['-created_at']
-        unique_together = ['customer', 'user']
 
     def __str__(self):
         return f"{self.user.username} {'added' if self.action == 'added' else 'removed'} from {self.customer.name}"
