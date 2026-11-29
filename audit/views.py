@@ -215,7 +215,10 @@ def accounts(request):
         if name: Customer.objects.create(name=name); messages.success(request,'Customer organization created.')
         return redirect('accounts')
     if request.method=='POST' and form.is_valid():
-        if not form.cleaned_data['administrator'] and not form.cleaned_data['customer']: form.add_error('customer','Customer accounts require an organization')
+        if form.cleaned_data['administrator'] and not request.user.is_superuser:
+            form.add_error('administrator', 'Only a superuser can create administrator accounts.')
+        elif not form.cleaned_data['administrator'] and not form.cleaned_data['customer']:
+            form.add_error('customer','Customer accounts require an organization')
         else:
             user=form.save(commit=False); user.is_staff=form.cleaned_data['administrator']; user.save()
             if form.cleaned_data['customer']: form.cleaned_data['customer'].members.add(user)
@@ -317,6 +320,8 @@ def disable_mfa(request):
 def manage_account_status(request,user_id):
     """Manage account status (disable, suspend, lock)."""
     user=get_object_or_404(User,pk=user_id)
+    if user.is_staff and not request.user.is_superuser:
+        return HttpResponseForbidden("Only a superuser can change staff account status.")
 
     if request.method=='POST':
         form=AccountStatusForm(request.POST,instance=AccountStatus.objects.get_or_create(user=user)[0])
@@ -350,6 +355,10 @@ def manage_account_status(request,user_id):
 def disable_account(request,user_id,reason):
     """Disable an account."""
     user=get_object_or_404(User,pk=user_id)
+    if user.pk == request.user.pk:
+        return HttpResponseForbidden("Administrators cannot disable their own active session.")
+    if user.is_staff and not request.user.is_superuser:
+        return HttpResponseForbidden("Only a superuser can disable staff accounts.")
 
     if request.method=='POST':
         # Log admin action before disabling
