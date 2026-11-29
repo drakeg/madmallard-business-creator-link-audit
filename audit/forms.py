@@ -40,7 +40,7 @@ class InvitationForm(forms.Form):
     """Form for sending account invitations."""
     email = forms.EmailField(max_length=254, required=True, label="Email address to invite")
     customer = forms.ModelChoiceField(queryset=Customer.objects.all(), required=True, empty_label="Select a customer")
-    expires_in_days = forms.IntegerField(required=False, initial=7, min_value=1, max_value=365, label="Invitation expiry (days)")
+    expires_in_days = forms.IntegerField(required=False, initial=7, min_value=1, max_value=14, label="Invitation expiry (days)")
 
     def clean_email(self):
         # Normalize addresses before checking existing accounts or invitations.
