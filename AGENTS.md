@@ -31,3 +31,6 @@ container. Never replace or wipe live volumes, open a recovery container to the
 internet, publish an audit database, or auto-delete backups. See
 `docs/DISASTER_RECOVERY.md`; distinguish a rehearsed SQLite/Django check from
 a timed replacement-stack RTO/RPO.
+
+## Privileged account authorization
+Only Django superusers may create staff accounts or change the enabled/disabled state of staff and superuser accounts. Staff administrators may provision ordinary creator accounts, but must never escalate their own or another account's privileges. Both the status-management and direct-disable routes must enforce this server-side; no administrator may disable their own session through the direct-disable route. Preserve CSRF and audit logging, and run `python manage.py test audit.test_privileged_accounts` on all role-management changes.
