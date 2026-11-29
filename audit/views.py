@@ -333,6 +333,7 @@ def resend_invitation(request,customer_id,token):
 @require_POST
 def revoke_invitation(request,customer_id,token):
     """Revoke only a pending invitation in its own customer organization."""
+    get_object_or_404(AccountInvitation,customer_id=customer_id,token=token)
     updated=AccountInvitation.objects.filter(
         customer_id=customer_id,token=token,status='pending'
     ).update(status='revoked')
