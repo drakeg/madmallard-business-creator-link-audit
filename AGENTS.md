@@ -40,3 +40,5 @@ Only staff administrators may issue or rotate private creator invitation links. 
 
 ## Membership audit event history
 `CustomerMembership` is append-only event history, not the current-membership relation. Never reinstate a `(customer,user)` uniqueness constraint on it: creators may be added, removed, and re-added repeatedly. Validate against `customer.members` for current access and scope forms to the customer in the URL, never a client-supplied customer field. Every successful transition must atomically update the M2M relation, append one membership event and one `AdminActionLog`; duplicate/invalid requests must not manufacture audit entries. Ensure add/remove/manage routes share the transition helper. Run `python manage.py test audit.test_membership_history` when changing role/membership code.
+
+Invitation acceptance additionally requires an anonymous session. Keep token-bearing acceptance/invalid/error responses `Cache-Control: no-store` and `Referrer-Policy: no-referrer`; tests must ensure denied authenticated attempts cannot consume pending invitations or create new accounts.

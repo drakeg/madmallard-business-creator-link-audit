@@ -190,3 +190,46 @@ class ManualCreatorInvitationTests(TestCase):
             )
             self.assertEqual(response.status_code,400)
         self.assertFalse(AccountInvitation.objects.exists())
+
+    def test_authenticated_session_must_sign_out_to_accept(self):
+        invitation, _ = self.issue()
+        url = reverse("accept_invitation", args=[invitation.token])
+        for actor in (self.admin, self.staff, self.member):
+            self.client.force_login(actor)
+            for method in ("get", "post"):
+                response = getattr(self.client, method)(url, {
+                    "username": "unwanted-second-account",
+                    "password1": "a-Strong-Test-Password-2026!",
+                    "password2": "a-Strong-Test-Password-2026!",
+                })
+                self.assertEqual(response.status_code, 403)
+                self.assertIn("no-store", response["Cache-Control"])
+                self.assertEqual(response["Referrer-Policy"], "no-referrer")
+        invitation.refresh_from_db()
+        self.assertEqual(invitation.status, "pending")
+        self.assertFalse(User.objects.filter(username="unwanted-second-account").exists())
+        self.client.logout()
+        self.assertEqual(self.client.get(url).status_code, 200)
+
+    def test_invitation_acceptance_pages_are_not_cached(self):
+        invitation, _ = self.issue()
+        url = reverse("accept_invitation", args=[invitation.token])
+        self.client.logout()
+        landing = self.client.get(url)
+        self.assertEqual(landing.status_code, 200)
+        self.assertIn("no-store", landing["Cache-Control"])
+        self.assertEqual(landing["Referrer-Policy"], "no-referrer")
+        bad = self.client.post(url, {
+            "username": "missing-matching-password",
+            "password1": "a-Strong-Test-Password-2026!",
+            "password2": "different-password",
+        })
+        self.assertEqual(bad.status_code, 200)
+        self.assertIn("no-store", bad["Cache-Control"])
+        self.assertEqual(bad["Referrer-Policy"], "no-referrer")
+        invitation.expires_at = timezone.now() - timedelta(minutes=1)
+        invitation.save(update_fields=["expires_at"])
+        invalid = self.client.get(url)
+        self.assertEqual(invalid.status_code, 410)
+        self.assertIn("no-store", invalid["Cache-Control"])
+        self.assertEqual(invalid["Referrer-Policy"], "no-referrer")
