@@ -1,0 +1,5 @@
+{% extends 'audit/base.html' %}{% block content %}
+<p class="eyebrow">Customer administration</p><h1>Remove membership</h1>
+<section class="card"><p>Remove <strong>{{ managed_user.username }}</strong> from <strong>{{ customer.name }}</strong>? Their access to this customer's projects and reports will end. The event will remain in the audit history.</p>
+<form method="post">{% csrf_token %}<button type="submit">Confirm removal</button></form></section>
+<a href="{% url 'manage_membership' customer.pk %}">Cancel</a>{% endblock %}

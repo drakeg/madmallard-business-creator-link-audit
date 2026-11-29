@@ -1,0 +1,7 @@
+{% extends 'audit/base.html' %}{% block content %}
+<p class="eyebrow">Customer administration</p><h1>Add member to {{ customer.name }}</h1>
+<section class="card"><p>Only existing accounts can be added. New creators should accept a private invitation first.</p>
+<form method="post">{% csrf_token %}
+<label for="existing-username">Existing username</label><input id="existing-username" name="username" maxlength="150" required>
+<button type="submit">Add member</button></form></section>
+<a href="{% url 'accounts' %}">Back to accounts</a>{% endblock %}

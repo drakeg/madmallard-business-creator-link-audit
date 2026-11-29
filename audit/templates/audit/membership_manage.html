@@ -1,0 +1,17 @@
+{% extends 'audit/base.html' %}{% block content %}
+<p class="eyebrow">Customer administration</p>
+<h1>Membership — {{ customer.name }}</h1>
+<section class="card">
+<h2>Add or remove an existing account</h2>
+<p>Changes take effect immediately and are recorded in the membership audit history. To invite a new creator, return to Customers &amp; accounts and generate a private invitation.</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">Apply membership change</button></form>
+</section>
+<section class="card"><h2>Current members</h2>
+{% for member in members %}<p>{{ member.username }} — {{ member.email }}
+<a href="{% url 'remove_member' customer.pk member.pk %}">Remove access</a></p>
+{% empty %}<p>No accounts assigned to this customer.</p>{% endfor %}
+</section>
+<section class="card"><h2>Recent membership events</h2>
+{% for event in history %}<p>{{ event.created_at|date:"Y-m-d H:i" }} · {{ event.user.username }} · {{ event.action }} by {{ event.performed_by.username|default:"system" }}</p>
+{% empty %}<p>No recorded membership changes.</p>{% endfor %}
+</section><a href="{% url 'accounts' %}">Back to accounts</a>{% endblock %}
