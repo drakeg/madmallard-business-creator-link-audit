@@ -1,0 +1,5 @@
+{% extends 'audit/base.html' %}{% block content %}
+<p class="eyebrow">Manual creator invitation</p>
+<h1>Invitation not created</h1>
+<section class="card"><p role="alert">The supplied invitation details were invalid. No invitation was created.</p>{{ form.errors }}<a href="{% url 'accounts' %}">Return to accounts</a></section>
+{% endblock %}
