@@ -147,3 +147,7 @@ On the **Customers & accounts** page, a staff administrator can issue a short-li
 ## Backup portability and disaster recovery
 
 For encrypted off-device exports and a non-destructive, network-disabled Docker recovery rehearsal, see [Disaster recovery](docs/DISASTER_RECOVERY.md). A host backup alone is not off-device protection; actual replacement-stack RTO/RPO have not been measured.
+
+## Manually invited creator accounts
+
+A staff administrator can open **Customers & accounts**, select a customer organization and generate a private, expiring creator invitation link. The recipient opens the link, chooses a username and a strong password, and joins only that organization as a normal creator (not an administrator). The link is single-use. Administrators can revoke or rotate pending invitations, and a replacement invalidates the old URL. An invitation never silently attaches to an existing account. **No email is sent automatically**, and these local HTTP links should not be distributed outside a trusted LAN. A secure customer-facing deployment requires HTTPS and an approved identity/delivery process. Self-service email reset and MFA are not available.
