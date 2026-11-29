@@ -1,0 +1,10 @@
+{% extends 'audit/base.html' %}{% block content %}
+<p class="eyebrow">Manual creator invitation</p>
+<h1>Private invitation link created</h1>
+<section class="card">
+<p>Invitation for <strong>{{ recipient }}</strong> to join <strong>{{ customer.name }}</strong>. This link expires in {{ expiry_days }} day{{ expiry_days|pluralize }} and can be accepted once. <strong>No email was sent.</strong></p>
+<label for="invitation-link">Send privately to the intended recipient</label>
+<input id="invitation-link" value="{{ invitation_link }}" readonly>
+<p role="note">Treat this link as a secret: possession allows creation of a non-administrator account in the selected organization. Share through a trusted private channel; never post it in a public issue or log. This pilot uses HTTP on a trusted LAN. HTTPS is required before external or production invitations. The link will not be shown again on this page after navigation.</p>
+<a class="button secondary" href="{% url 'accounts' %}">Back to accounts</a>
+</section>{% endblock %}

@@ -40,15 +40,13 @@ class InvitationForm(forms.Form):
     """Form for sending account invitations."""
     email = forms.EmailField(max_length=254, required=True, label="Email address to invite")
     customer = forms.ModelChoiceField(queryset=Customer.objects.all(), required=True, empty_label="Select a customer")
-    expires_in_days = forms.IntegerField(required=False, initial=7, min_value=1, max_value=365, label="Invitation expiry (days)")
+    expires_in_days = forms.IntegerField(required=False, initial=7, min_value=1, max_value=14, label="Invitation expiry (days)")
 
     def clean_email(self):
-        email = self.cleaned_data['email']
-        # Check if invitation already exists for this customer and email
-        existing = AccountInvitation.objects.filter(customer=self.instance.customer, email=email)
-        if existing.exists():
-            raise forms.ValidationError(f"An invitation has already been sent to {email} for this customer.")
-        return email
+        # Normalize addresses before checking existing accounts or invitations.
+        # A previously revoked/expired invitation can be safely reissued with
+        # a rotated token; duplicate checks belong to the transactional view.
+        return self.cleaned_data['email'].strip().lower()
 
 
 class PasswordResetForm(forms.Form):

@@ -6,7 +6,7 @@ from django.contrib import messages
 from django.contrib.auth import authenticate,login
 from django.contrib.auth.models import User
 from django.contrib.auth.decorators import login_required,user_passes_test
-from django.contrib.auth.forms import PasswordChangeForm
+from django.contrib.auth.forms import PasswordChangeForm, UserCreationForm
 from django.contrib.auth.tokens import default_token_generator
 from django.contrib.auth import update_session_auth_hash
 from django.db import transaction
@@ -223,7 +223,7 @@ def accounts(request):
             user=form.save(commit=False); user.is_staff=form.cleaned_data['administrator']; user.save()
             if form.cleaned_data['customer']: form.cleaned_data['customer'].members.add(user)
             messages.success(request,'Account created. Share credentials with the intended customer securely.'); return redirect('accounts')
-    return render(request,'audit/accounts.html',{'form':form,'customers':Customer.objects.prefetch_related('members'),'existing_users':User.objects.order_by('username')[:100]})
+    return render(request,'audit/accounts.html',{'form':form,'customers':Customer.objects.prefetch_related('members','invitations'),'existing_users':User.objects.order_by('username')[:100]})
 
 @login_required
 @require_POST
@@ -252,35 +252,95 @@ def health(request): return HttpResponse('ok',content_type='text/plain')
 
 # ==================== INVITATIONS & PASSWORD RESET ====================
 
+def _create_manual_invitation_link(request, customer, email, expiry_days):
+    """Create or rotate a private link; never send email or persist link text."""
+    if User.objects.filter(email__iexact=email).exists():
+        return HttpResponseBadRequest(
+            "An account with this email already exists. Manage that account instead."
+        )
+    with transaction.atomic():
+        old = AccountInvitation.objects.select_for_update().filter(
+            customer=customer, email__iexact=email
+        ).first()
+        if old and old.status == 'accepted':
+            return HttpResponseBadRequest("This invitation has already been accepted.")
+        token = uuid.uuid4()
+        now = timezone.now()
+        expires_at = now + timedelta(days=expiry_days)
+        if old:
+            # Rotate the primary-key token in place. All previously issued URLs
+            # immediately become invalid; the unique customer/email constraint
+            # prevents multiple live invitation records for this recipient.
+            AccountInvitation.objects.filter(pk=old.pk).update(
+                token=token, email=email, status='pending', invited_by=request.user.username,
+                invited_at=now, expires_at=expires_at, accepted_at=None,
+            )
+        else:
+            AccountInvitation.objects.create(
+                customer=customer, email=email, token=token,
+                invited_by=request.user.username, expires_at=expires_at,
+            )
+        AdminActionLog.objects.create(
+            action_type='invitation_sent', performed_by=request.user,
+            target_customer=customer,
+            details="Private, manually delivered creator invitation generated; no email was sent.",
+        )
+    url=request.build_absolute_uri(reverse('accept_invitation',args=[token]))
+    response=render(request,'audit/invitation_link.html',{
+        'recipient':email,'customer':customer,'invitation_link':url,
+        'expiry_days':expiry_days,
+    })
+    response['Cache-Control']='no-store'
+    response['Referrer-Policy']='no-referrer'
+    return response
+
+
 @login_required
 @user_passes_test(lambda u:u.is_staff)
+@require_POST
+@never_cache
 def send_invitation(request,customer_id):
-    """Invite delivery is not configured; do not create undeliverable tokens."""
-    get_object_or_404(Customer,pk=customer_id)
-    return HttpResponse(
-        "Invitation email delivery is not configured. Create an account from "
-        "Customers & accounts and share credentials through a trusted channel.",
-        status=503, content_type="text/plain",
+    """Issue a private one-use creator signup link, without claiming email delivery."""
+    customer=get_object_or_404(Customer,pk=customer_id)
+    form=InvitationForm({
+        'email':request.POST.get('email',''),
+        'customer':str(customer.pk),
+        'expires_in_days':request.POST.get('expires_in_days','7'),
+    })
+    if not form.is_valid():
+        return render(request,'audit/invitation_error.html',{'form':form},status=400)
+    return _create_manual_invitation_link(
+        request, customer, form.cleaned_data['email'],
+        form.cleaned_data['expires_in_days'] or 7,
     )
 
 
 @login_required
 @user_passes_test(lambda u:u.is_staff)
+@require_POST
+@never_cache
 def resend_invitation(request,customer_id,token):
-    return HttpResponse("Invitation delivery unavailable.",status=503,content_type="text/plain")
+    invitation=get_object_or_404(AccountInvitation,customer_id=customer_id,token=token)
+    if invitation.status=='accepted':
+        return HttpResponseBadRequest("Accepted invitations cannot be reissued.")
+    return _create_manual_invitation_link(
+        request,invitation.customer,invitation.email,7,
+    )
 
 
 @login_required
 @user_passes_test(lambda u:u.is_staff)
+@require_POST
 def revoke_invitation(request,customer_id,token):
-    """Allow revocation of prior stored tokens, scoped to the selected customer."""
-    invitation=get_object_or_404(AccountInvitation,customer_id=customer_id,token=token,status="pending")
-    if request.method=="POST":
-        invitation.status="revoked"
-        invitation.save(update_fields=["status"])
-        messages.success(request,"Invitation revoked.")
-        return redirect("accounts")
-    return HttpResponse("Use POST to revoke this invitation.",status=405,content_type="text/plain")
+    """Revoke only a pending invitation in its own customer organization."""
+    get_object_or_404(AccountInvitation,customer_id=customer_id,token=token)
+    updated=AccountInvitation.objects.filter(
+        customer_id=customer_id,token=token,status='pending'
+    ).update(status='revoked')
+    if updated != 1:
+        return HttpResponseBadRequest("Invitation not pending or not found.")
+    messages.success(request,"Invitation revoked.")
+    return redirect('accounts')
 
 
 def request_password_reset(request):
@@ -292,13 +352,38 @@ def request_password_reset(request):
     )
 
 
+@never_cache
 def accept_invitation(request,token):
-    """No verified invite-token delivery or secure acceptance workflow exists."""
-    return HttpResponse(
-        "Self-service invitations are not available in this pilot. "
-        "Ask an administrator to create your account securely.",
-        status=503, content_type="text/plain",
-    )
+    """Use a manually delivered, expiring link to create one unprivileged account."""
+    invitation=get_object_or_404(AccountInvitation.objects.select_related('customer'),token=token)
+    if invitation.status!='pending' or invitation.is_expired:
+        return render(request,'audit/invitation_invalid.html',status=410)
+    form=UserCreationForm(request.POST or None)
+    if request.method=='POST' and form.is_valid():
+        if User.objects.filter(email__iexact=invitation.email).exists():
+            form.add_error(None,"An account with this email already exists.")
+        else:
+            user=form.save(commit=False)
+            user.email=invitation.email
+            user.is_staff=False
+            user.is_superuser=False
+            try:
+                with transaction.atomic():
+                    invitation.accept_invitation(user)
+                    AdminActionLog.objects.create(
+                        action_type='user_created',performed_by=None,
+                        target_user=user,target_customer=invitation.customer,
+                        details="Creator accepted a private invitation and created an account.",
+                    )
+            except ValueError:
+                return render(request,'audit/invitation_invalid.html',status=410)
+            messages.success(request,"Account created. Sign in with your new credentials.")
+            return redirect('login')
+    response=render(request,'audit/invitation_accept.html',{
+        'form':form,'invitation':invitation,
+    })
+    response['Referrer-Policy']='no-referrer'
+    return response
 
 
 @login_required

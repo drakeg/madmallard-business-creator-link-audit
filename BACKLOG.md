@@ -100,3 +100,9 @@ See [docs/BACKLOG.md](docs/BACKLOG.md) for historical delivered work and unresol
 - Addressed in review: staff-level administrators must not create new staff accounts or disable/reactivate any existing privileged account; only superusers may change staff account status. Guard the direct-disable endpoint against disabling the acting administrator's own session.
 - Added focused Django regressions for denied privilege escalation, permitted creator provisioning, superuser-approved administration, unchanged login state and audit behavior on denied writes.
 - Invitation delivery, production HTTPS, full MFA and external customer onboarding remain outstanding and must not be claimed as available.
+
+## Sprint 2 — manual creator invitation (in review)
+- Implement administrator-generated, privately delivered creator signup links with configurable 1–14-day expiry, separate username selection, validated password, atomic single-use claim and unprivileged membership in only the invited organization.
+- Rotate tokens on explicit reissue, revoke pending invitations, reject already-registered emails, and never add existing users to an organization merely because an invite link is presented.
+- Eight regressions cover staff authorization, CSRF, tenant-scoped revocation, password mismatch, expiry, replay, email collisions, privileged-account avoidance and token rotation. No SMTP integration or automatic email transmission is configured.
+- Outstanding: verified email delivery/identity workflow, enforced MFA, secure public HTTPS deployment and customer acceptance. Do not describe this pilot as self-service email onboarding.

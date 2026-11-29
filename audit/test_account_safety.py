@@ -23,12 +23,14 @@ class AccountSafetyTests(TestCase):
         self.assertEqual(response.status_code,503)
         self.assertFalse(UserMFA.objects.filter(user=self.member,enabled=True).exists())
 
-    def test_invitation_not_falsely_sent_or_created(self):
+    def test_manual_invitation_issues_private_link_without_claiming_email_delivery(self):
         self.client.force_login(self.admin)
         url=reverse("send_invitation",args=[self.customer.pk])
         response=self.client.post(url,{"email":"new@example.test"})
-        self.assertEqual(response.status_code,503)
-        self.assertEqual(AccountInvitation.objects.count(),0)
+        self.assertEqual(response.status_code,200)
+        self.assertContains(response,"No email was sent.")
+        self.assertEqual(AccountInvitation.objects.count(),1)
+        self.assertFalse(User.objects.filter(email="new@example.test").exists())
 
     def test_account_status_blocks_password_login(self):
         self.client.force_login(self.admin)

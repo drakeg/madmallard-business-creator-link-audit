@@ -75,3 +75,6 @@ GitHub CI additionally runs `scripts/run_ci_restore_rehearsal.sh` after building
 
 ## Sign-out regression
 Django 5.2's LogoutView requires POST. The header must contain a CSRF-protected logout form, not an anchor to GET /logout/. Verify with `python manage.py test audit.test_logout` and the real Chrome smoke. Do not re-enable state-changing GET logout endpoints.
+
+## Private creator invitations
+Staff administrators can generate a private **manual** creator invitation on Customers & accounts. A recipient chooses a new username/password and receives only a regular account in the selected customer organization after single-use token acceptance. Tokens expire after 1–14 days, and reissuing an invitation rotates its UUID so prior links stop working. Revoke/reissue must be CSRF-protected POST actions and audit logs must never contain tokens. Duplicate existing email accounts are rejected rather than silently joined to other tenants. No email is sent. This HTTP LAN testing workflow is **not suitable for production or public use**; use HTTPS and verified identity/delivery before commercial pilots. Run `python manage.py test audit.test_manual_invitations audit.test_account_safety` when modifying invitations.

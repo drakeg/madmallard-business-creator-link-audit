@@ -1,0 +1,8 @@
+{% extends 'audit/base.html' %}{% block content %}
+<p class="eyebrow">Private creator invitation</p>
+<h1>Create your creator account</h1>
+<section class="card">
+<p>This invitation grants a non-administrator account in <strong>{{ invitation.customer.name }}</strong> for <strong>{{ invitation.email }}</strong>. Choose a unique username and a strong password. Do not forward your invitation link.</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">Create account and join</button></form>
+<p class="muted">If your invitation is expired, already used or revoked, ask an administrator to generate a new one. No external email delivery is configured.</p>
+</section>{% endblock %}
