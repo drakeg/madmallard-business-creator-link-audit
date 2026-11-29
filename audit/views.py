@@ -471,113 +471,91 @@ def disable_account(request,user_id,reason):
 
 # ==================== MEMBERSHIP MANAGEMENT ====================
 
+def _change_customer_membership(customer, user, action, actor):
+    """Apply a real membership transition and append both audit trails atomically."""
+    with transaction.atomic():
+        already_member = customer.members.filter(pk=user.pk).exists()
+        if action == 'added' and already_member:
+            raise ValueError("This account is already a member.")
+        if action == 'removed' and not already_member:
+            raise ValueError("This account is not a member.")
+        if action not in ('added', 'removed'):
+            raise ValueError("Unsupported membership change.")
+        if action == 'added':
+            customer.members.add(user)
+        else:
+            customer.members.remove(user)
+        CustomerMembership.objects.create(
+            customer=customer, user=user, action=action, performed_by=actor,
+            details=f"{action.title()} by {actor.username}",
+        )
+        AdminActionLog.objects.create(
+            performed_by=actor, target_user=user, target_customer=customer,
+            action_type='membership_added' if action == 'added' else 'membership_removed',
+            details=f"{action.title()} {user.username} {'to' if action == 'added' else 'from'} {customer.name}",
+        )
+
+
 @login_required
 @user_passes_test(lambda u:u.is_staff)
 def manage_membership(request,customer_id):
-    """Manage customer membership (add/remove members)."""
+    """Manage tenant membership using actual membership state, not history rows."""
     customer=get_object_or_404(Customer,pk=customer_id)
-
-    if request.method=='POST':
-        form=MembershipForm(request.POST)
-        if form.is_valid():
-            action=form.cleaned_data['action']
-            user=form.cleaned_data['user']
-
-            # Log admin action
-            AdminActionLog.objects.create(
-                performed_by=request.user,
-                action_type='membership_added' if action=='added' else 'role_changed',
-                target_customer=customer,
-                details=f"{'Added' if action=='added' else 'Removed'} {user.username} to/from {customer.name}"
+    form=MembershipForm(request.POST or None,customer=customer)
+    if request.method=='POST' and form.is_valid():
+        try:
+            _change_customer_membership(
+                customer,form.cleaned_data['user'],form.cleaned_data['action'],request.user
             )
-
-            # Create membership history record
-            CustomerMembership.objects.create(
-                customer=customer,
-                user=user,
-                action='added' if action=='added' else 'removed',
-                performed_by=request.user,
-                details=f"{'Added' if action=='added' else 'Removed'} by {request.user.username}"
-            )
-
-            # Perform the actual membership change
-            if action=='added':
-                customer.members.add(user)
-            else:
-                customer.members.remove(user)
-
-            messages.success(request, f"Membership updated for {customer.name}.")
-            return redirect('accounts')
+        except ValueError as exc:
+            form.add_error(None,str(exc))
         else:
-            messages.error(request,"Form errors. Please check the fields below.")
-    else:
-        form=MembershipForm()
+            messages.success(request,f"Membership updated for {customer.name}.")
+            return redirect('accounts')
+    members=customer.members.order_by('username')
+    history=customer.membership_history.select_related('user','performed_by')[:25]
+    return render(request,'audit/membership_manage.html',{
+        'form':form,'customer':customer,'members':members,'history':history,
+    })
 
-    # Get current members
-    members=list(customer.members.all())
-
-    return render(request,'audit/membership_manage.html',{'form':form,'customer':customer,'members':members})
 
 @login_required
 @user_passes_test(lambda u:u.is_staff)
 def add_member(request,customer_id):
-    """Add a member to customer organization."""
+    """Add only a pre-existing account, recording the event once."""
     customer=get_object_or_404(Customer,pk=customer_id)
-
     if request.method=='POST':
-        username=request.POST.get('username','')
-        if username:
-            user=User.objects.filter(username=username).first()
-            if user is None:
-                messages.error(request,'Account not found. Create the account explicitly before adding membership.')
-                return redirect('accounts')
-            customer.members.add(user)
-
-            # Log admin action
-            AdminActionLog.objects.create(
-                performed_by=request.user,
-                action_type='membership_added',
-                target_customer=customer,
-                details=f"Added {user.username} to {customer.name}"
-            )
-
-            messages.success(request, f"{user.username} has been added to {customer.name}.")
-            return redirect('accounts')
+        username=request.POST.get('username','').strip()
+        user=User.objects.filter(username=username).first()
+        if user is None:
+            messages.error(request,'Account not found. Create the account explicitly first.')
         else:
-            messages.error(request, "Username is required.")
+            try:
+                _change_customer_membership(customer,user,'added',request.user)
+            except ValueError as exc:
+                messages.error(request,str(exc))
+            else:
+                messages.success(request,f"{user.username} added to {customer.name}.")
+        return redirect('accounts')
     return render(request,'audit/add_member.html',{'customer':customer})
+
 
 @login_required
 @user_passes_test(lambda u:u.is_staff)
 def remove_member(request,customer_id,user_id):
-    """Remove a member from customer organization."""
+    """Remove an existing membership and record a real removal event."""
     customer=get_object_or_404(Customer,pk=customer_id)
     user=get_object_or_404(User,pk=user_id)
-
     if request.method=='POST':
-        # Log admin action before removing
-        AdminActionLog.objects.create(
-            performed_by=request.user,
-            action_type='membership_removed',
-            target_customer=customer,
-            details=f"Removed {user.username} from {customer.name}"
-        )
-
-        customer.members.remove(user)
-
-        # Create membership history record
-        CustomerMembership.objects.create(
-            customer=customer,
-            user=user,
-            action='removed',
-            performed_by=request.user,
-            details=f"Removed by {request.user.username}"
-        )
-
-        messages.success(request, f"{user.username} has been removed from {customer.name}.")
+        try:
+            _change_customer_membership(customer,user,'removed',request.user)
+        except ValueError as exc:
+            messages.error(request,str(exc))
+        else:
+            messages.success(request,f"{user.username} removed from {customer.name}.")
         return redirect('accounts')
+    return render(request,'audit/remove_member.html',{'customer':customer,'managed_user':user})
 
-    return render(request,'audit/remove_member.html',{'customer':customer,'user':user})
 
 # ==================== ADMIN ACTIONS LOGGING ====================
 
