@@ -96,26 +96,8 @@ class AccountInvitation(models.Model):
         return timezone.now() > self.expires_at
 
     def accept_invitation(self, password):
-        """Accept invitation and create account."""
-        if self.status != 'pending' or self.is_expired:
-            raise ValueError("Invitation not available")
-
-        # Create user with provided password
-        from django.contrib.auth import get_user_model
-        User = get_user_model()
-        user, created = User.objects.get_or_create(username=self.email.split('@')[0], defaults={'email': self.email})
-        if created:
-            user.set_password(password)
-
-        # Add to customer members
-        self.customer.members.add(user)
-
-        # Update invitation status
-        self.status = 'accepted'
-        self.accepted_at = timezone.now()
-        self.save()
-
-        return user
+        """Unsafe legacy API removed: acceptance requires a validated HTTP form."""
+        raise RuntimeError("Use the single-use invitation acceptance view")
 
 
 class AccountResetToken(models.Model):

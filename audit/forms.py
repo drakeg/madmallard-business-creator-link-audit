@@ -37,18 +37,11 @@ class ReviewForm(forms.Form):
 
 
 class InvitationForm(forms.Form):
-    """Form for sending account invitations."""
-    email = forms.EmailField(max_length=254, required=True, label="Email address to invite")
-    customer = forms.ModelChoiceField(queryset=Customer.objects.all(), required=True, empty_label="Select a customer")
-    expires_in_days = forms.IntegerField(required=False, initial=7, min_value=1, max_value=365, label="Invitation expiry (days)")
+    """Manual invitation only: no SMTP integration."""
+    email=forms.EmailField(max_length=254)
+    customer=forms.ModelChoiceField(queryset=Customer.objects.all())
+    expires_in_days=forms.IntegerField(required=False,initial=7,min_value=1,max_value=30)
 
-    def clean_email(self):
-        email = self.cleaned_data['email']
-        # Check if invitation already exists for this customer and email
-        existing = AccountInvitation.objects.filter(customer=self.instance.customer, email=email)
-        if existing.exists():
-            raise forms.ValidationError(f"An invitation has already been sent to {email} for this customer.")
-        return email
 
 
 class PasswordResetForm(forms.Form):

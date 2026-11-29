@@ -254,33 +254,55 @@ def health(request): return HttpResponse('ok',content_type='text/plain')
 
 @login_required
 @user_passes_test(lambda u:u.is_staff)
+@require_POST
+@never_cache
 def send_invitation(request,customer_id):
-    """Invite delivery is not configured; do not create undeliverable tokens."""
-    get_object_or_404(Customer,pk=customer_id)
-    return HttpResponse(
-        "Invitation email delivery is not configured. Create an account from "
-        "Customers & accounts and share credentials through a trusted channel.",
-        status=503, content_type="text/plain",
-    )
+    """Issue a manual invitation capability; never claim mail delivery."""
+    customer=get_object_or_404(Customer,pk=customer_id)
+    form=InvitationForm(request.POST)
+    form.fields['customer'].queryset=Customer.objects.filter(pk=customer.pk)
+    if not form.is_valid() or form.cleaned_data.get('customer') != customer:
+        return HttpResponseBadRequest('Valid email, matching customer and expiry (1-30 days) required. Existing invitations must be resolved first.')
+    email=form.cleaned_data['email'].strip().lower()
+    if User.objects.filter(email__iexact=email).exists():
+        return HttpResponseBadRequest('This email already belongs to an account. Add the existing user through membership management.')
+    with transaction.atomic():
+        if AccountInvitation.objects.select_for_update().filter(customer=customer,email__iexact=email).exists():
+            return HttpResponseBadRequest('An invitation already exists for this customer/email. Reuse is disabled.')
+        invitation=AccountInvitation.objects.create(
+            customer=customer,email=email,invited_by=request.user.username,
+            expires_at=timezone.now()+timedelta(days=form.cleaned_data.get('expires_in_days') or 7),
+        )
+        AdminActionLog.objects.create(
+            action_type='settings_changed',performed_by=request.user,target_customer=customer,
+            details='Manual account invitation issued; no email sent.',
+        )
+    link=request.build_absolute_uri(reverse('accept_invitation',args=[invitation.token]))
+    response=render(request,'audit/invitation_link.html',{'invitation':invitation,'invitation_link':link})
+    response['Cache-Control']='no-store'
+    response['Referrer-Policy']='no-referrer'
+    return response
 
 
 @login_required
 @user_passes_test(lambda u:u.is_staff)
+@require_POST
 def resend_invitation(request,customer_id,token):
-    return HttpResponse("Invitation delivery unavailable.",status=503,content_type="text/plain")
+    """Do not silently rotate or re-send bearer links without delivery."""
+    get_object_or_404(AccountInvitation,customer_id=customer_id,token=token)
+    return HttpResponse('Automatic delivery and resend are unavailable. Revoke and contact an administrator.',status=503,content_type='text/plain')
 
 
 @login_required
 @user_passes_test(lambda u:u.is_staff)
+@require_POST
 def revoke_invitation(request,customer_id,token):
-    """Allow revocation of prior stored tokens, scoped to the selected customer."""
-    invitation=get_object_or_404(AccountInvitation,customer_id=customer_id,token=token,status="pending")
-    if request.method=="POST":
-        invitation.status="revoked"
-        invitation.save(update_fields=["status"])
-        messages.success(request,"Invitation revoked.")
-        return redirect("accounts")
-    return HttpResponse("Use POST to revoke this invitation.",status=405,content_type="text/plain")
+    invitation=get_object_or_404(AccountInvitation,customer_id=customer_id,token=token,status='pending')
+    invitation.status='revoked'
+    invitation.save(update_fields=['status'])
+    AdminActionLog.objects.create(action_type='settings_changed',performed_by=request.user,target_customer=invitation.customer,details='Manual invitation revoked; no email sent.')
+    messages.success(request,'Invitation revoked.')
+    return redirect('accounts')
 
 
 def request_password_reset(request):
@@ -292,13 +314,38 @@ def request_password_reset(request):
     )
 
 
+@never_cache
 def accept_invitation(request,token):
-    """No verified invite-token delivery or secure acceptance workflow exists."""
-    return HttpResponse(
-        "Self-service invitations are not available in this pilot. "
-        "Ask an administrator to create your account securely.",
-        status=503, content_type="text/plain",
-    )
+    """Single-use, manually shared invitation; no SMTP and no automatic sign-in."""
+    invitation=get_object_or_404(AccountInvitation,token=token)
+    if invitation.status != 'pending' or invitation.is_expired:
+        return HttpResponse('This invitation is no longer valid.',status=410,content_type='text/plain')
+    if request.user.is_authenticated:
+        return HttpResponse('Sign out before accepting a new account invitation.',status=403,content_type='text/plain')
+    from django.contrib.auth.forms import UserCreationForm
+    form=UserCreationForm(request.POST or None)
+    if request.method=='POST' and form.is_valid():
+        with transaction.atomic():
+            invitation=AccountInvitation.objects.select_for_update().get(token=token)
+            if invitation.status!='pending' or invitation.is_expired:
+                return HttpResponse('This invitation is no longer valid.',status=410,content_type='text/plain')
+            if User.objects.filter(email__iexact=invitation.email).exists():
+                return HttpResponse('This email already has an account; contact an administrator.',status=409,content_type='text/plain')
+            user=form.save(commit=False)
+            user.email=invitation.email
+            user.is_staff=False
+            user.is_superuser=False
+            user.is_active=True
+            user.save()
+            invitation.customer.members.add(user)
+            invitation.status='accepted'
+            invitation.accepted_at=timezone.now()
+            invitation.save(update_fields=['status','accepted_at'])
+        return redirect('login')
+    response=render(request,'audit/accept_invitation.html',{'invitation':invitation,'form':form})
+    response['Cache-Control']='no-store'
+    response['Referrer-Policy']='no-referrer'
+    return response
 
 
 @login_required

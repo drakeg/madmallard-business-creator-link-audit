@@ -100,3 +100,7 @@ See [docs/BACKLOG.md](docs/BACKLOG.md) for historical delivered work and unresol
 - Addressed in review: staff-level administrators must not create new staff accounts or disable/reactivate any existing privileged account; only superusers may change staff account status. Guard the direct-disable endpoint against disabling the acting administrator's own session.
 - Added focused Django regressions for denied privilege escalation, permitted creator provisioning, superuser-approved administration, unchanged login state and audit behavior on denied writes.
 - Invitation delivery, production HTTPS, full MFA and external customer onboarding remain outstanding and must not be claimed as available.
+
+## Sprint 2 — manual invitation acceptance
+- Manual, administrator-issued invitations with expiring single-use links, unique new usernames, exact invited emails and tenant-scoped membership. No automated email, MFA or production HTTPS claim. Do not reuse invitation entries; administrators must resolve existing invitations before issuing another to the same customer/email.
+- Pending: HTTPS deployment, verified transport/provider email invitation workflow, race/SQLite concurrency review and full browser acceptance before public rollout.

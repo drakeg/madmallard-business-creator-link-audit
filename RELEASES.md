@@ -48,3 +48,5 @@ No application release or public open-source license has been created.
 - Unreleased (in review): repair Sign out by submitting Django's CSRF-protected POST logout; refuse GET logout and confirm real browser sign-out.
 
 - Unreleased (in review): prevent staff operators from creating new administrator accounts or disabling/reactivating privileged users through alternate admin endpoints; enforce self-disable protection and audit boundaries with regression tests.
+
+- Unreleased: manual single-use invitation path for trusted LAN pilots (review pending); no email sending, MFA, or public HTTPS deployment enabled.
