@@ -106,3 +106,9 @@ See [docs/BACKLOG.md](docs/BACKLOG.md) for historical delivered work and unresol
 - Rotate tokens on explicit reissue, revoke pending invitations, reject already-registered emails, and never add existing users to an organization merely because an invite link is presented.
 - Eight regressions cover staff authorization, CSRF, tenant-scoped revocation, password mismatch, expiry, replay, email collisions, privileged-account avoidance and token rotation. No SMTP integration or automatic email transmission is configured.
 - Outstanding: verified email delivery/identity workflow, enforced MFA, secure public HTTPS deployment and customer acceptance. Do not describe this pilot as self-service email onboarding.
+
+## P1 — repeatable tenant membership and audit history (in review)
+- Remove the incorrect unique constraint on append-only membership history via migration 0008. A customer may add, remove and re-add the same creator, preserving every event.
+- Make the Manage membership, Add member and Remove member endpoints share one atomic transition helper, record the correct action and reject duplicates without fake logs. Validate against the actual membership relationship, not stale event history.
+- Restore customer membership administration/confirmation templates and link them from each organization. Four regressions cover repeated cycles, scope forgery, both alternate routes, CSRF and no-op behavior.
+- Keep invitation/login security and the original customer data intact; a database migration and new preview image require fresh backup plus real post-deploy checks.
