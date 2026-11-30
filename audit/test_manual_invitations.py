@@ -126,6 +126,7 @@ class ManualCreatorInvitationTests(TestCase):
         self.assertEqual(
             self.client.post(reverse("revoke_invitation",args=[self.customer.pk, expired.token])).status_code,302
         )
+        self.client.logout()
         self.assertEqual(
             self.client.get(reverse("accept_invitation", args=[expired.token])).status_code, 410
         )
@@ -141,6 +142,7 @@ class ManualCreatorInvitationTests(TestCase):
         invitation = AccountInvitation.objects.get(customer=self.customer)
         self.assertNotEqual(invitation.token, previous)
         self.assertEqual(AccountInvitation.objects.count(), 1)
+        self.client.logout()
         self.assertEqual(
             self.client.get(reverse("accept_invitation", args=[previous])).status_code, 404
         )
@@ -173,6 +175,7 @@ class ManualCreatorInvitationTests(TestCase):
         )
         self.assertFalse(AccountInvitation.objects.exists())
         invitation, _ = self.issue()
+        client.logout()
         self.assertEqual(
             client.post(
                 reverse("accept_invitation",args=[invitation.token]),
