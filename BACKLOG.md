@@ -112,3 +112,7 @@ See [docs/BACKLOG.md](docs/BACKLOG.md) for historical delivered work and unresol
 - Make the Manage membership, Add member and Remove member endpoints share one atomic transition helper, record the correct action and reject duplicates without fake logs. Validate against the actual membership relationship, not stale event history.
 - Restore customer membership administration/confirmation templates and link them from each organization. Four regressions cover repeated cycles, scope forgery, both alternate routes, CSRF and no-op behavior.
 - Keep invitation/login security and the original customer data intact; a database migration and new preview image require fresh backup plus real post-deploy checks.
+
+## Invitation follow-up: prevent mixed authenticated identities
+- Block signed-in users from accepting bearer invitation links into a second account; require sign-out before signup. Mark both normal and invalid invitation pages no-store/no-referrer so token-bearing URLs do not leak through cache or referrer headers. Add tests for admin, staff and creator sessions, validation failure and expiry.
+- Still pending: externally verified HTTPS/identity proof and browser walkthrough; retain disabled email/MFA.

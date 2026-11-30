@@ -43,3 +43,6 @@ After each sprint, record verified completion here, update BACKLOG.md, test evid
 
 ### Sprint 3 sign-out regression (in review)
 - Fixed the header sign-out control to POST with CSRF, preserving Django's safe logout contract; added Django and Chrome end-to-end tests.
+
+### Sprint 2 follow-up — invitation session and cache guard
+- [ ] CI verify signed-in invitation refusal, pending invite preservation, no-store/no-referrer for acceptance and invalid-state pages. HTTPS/public production not claimed.

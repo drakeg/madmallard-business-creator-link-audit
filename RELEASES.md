@@ -52,3 +52,5 @@ No application release or public open-source license has been created.
 - Unreleased (in review): administrator-issued manual one-use creator invitations, 1–14-day expiry, secure password validation, unprivileged account creation and tenant-scoped membership, token rotation/revocation, audited issuance without email-delivery claims.
 
 - Unreleased (in review): remove incorrect uniqueness from append-only membership history (migration 0008), enable repeated add/remove/readd with atomic audit events, restore membership management views and guard against duplicate or cross-customer changes.
+
+- Unreleased (review pending): refuse creator invitation signup within an authenticated session; no-store/no-referrer headers across invitation acceptance and invalid-token templates.

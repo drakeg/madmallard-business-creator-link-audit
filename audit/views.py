@@ -355,9 +355,19 @@ def request_password_reset(request):
 @never_cache
 def accept_invitation(request,token):
     """Use a manually delivered, expiring link to create one unprivileged account."""
+    # A signed-in user must not accidentally create another identity from a
+    # bearer invitation. Keep the token out of cached authenticated pages.
+    if request.user.is_authenticated:
+        response=HttpResponseForbidden("Sign out before accepting an invitation.")
+        response['Cache-Control']='no-store'
+        response['Referrer-Policy']='no-referrer'
+        return response
     invitation=get_object_or_404(AccountInvitation.objects.select_related('customer'),token=token)
     if invitation.status!='pending' or invitation.is_expired:
-        return render(request,'audit/invitation_invalid.html',status=410)
+        response=render(request,'audit/invitation_invalid.html',status=410)
+        response['Cache-Control']='no-store'
+        response['Referrer-Policy']='no-referrer'
+        return response
     form=UserCreationForm(request.POST or None)
     if request.method=='POST' and form.is_valid():
         if User.objects.filter(email__iexact=invitation.email).exists():
@@ -376,12 +386,16 @@ def accept_invitation(request,token):
                         details="Creator accepted a private invitation and created an account.",
                     )
             except ValueError:
-                return render(request,'audit/invitation_invalid.html',status=410)
+                response=render(request,'audit/invitation_invalid.html',status=410)
+                response['Cache-Control']='no-store'
+                response['Referrer-Policy']='no-referrer'
+                return response
             messages.success(request,"Account created. Sign in with your new credentials.")
             return redirect('login')
     response=render(request,'audit/invitation_accept.html',{
         'form':form,'invitation':invitation,
     })
+    response['Cache-Control']='no-store'
     response['Referrer-Policy']='no-referrer'
     return response
 
