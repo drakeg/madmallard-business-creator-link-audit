@@ -257,3 +257,20 @@ class YouTubePreview(models.Model):
     user=models.ForeignKey(User,on_delete=models.CASCADE)
     payload=models.JSONField(default=dict)
     expires_at=models.DateTimeField(db_index=True)
+
+class SiteBranding(models.Model):
+    """Single-installation customer branding. Never store executable CSS/HTML."""
+    product_name = models.CharField(max_length=80, default="Creator Link Audit")
+    organization_name = models.CharField(max_length=100, default="Your organization")
+    tagline = models.CharField(max_length=140, blank=True)
+    brand_mark = models.CharField(max_length=4, default="◈")
+    primary_color = models.CharField(max_length=7, default="#155e50")
+    header_color = models.CharField(max_length=7, default="#123d36")
+    footer_text = models.CharField(max_length=200, blank=True)
+
+    def save(self, *args, **kwargs):
+        self.pk = 1
+        return super().save(*args, **kwargs)
+
+    def __str__(self):
+        return self.product_name

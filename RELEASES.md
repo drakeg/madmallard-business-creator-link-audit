@@ -54,3 +54,5 @@ No application release or public open-source license has been created.
 - Unreleased (in review): remove incorrect uniqueness from append-only membership history (migration 0008), enable repeated add/remove/readd with atomic audit events, restore membership management views and guard against duplicate or cross-customer changes.
 
 - Unreleased (review pending): refuse creator invitation signup within an authenticated session; no-store/no-referrer headers across invitation acceptance and invalid-token templates.
+
+- Unreleased (in review): database-backed installation-wide white-label branding with superuser GUI, validated theme colors, app names and footer; existing data preserved, no outbound email or MFA changes.
