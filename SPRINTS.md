@@ -49,3 +49,6 @@ After each sprint, record verified completion here, update BACKLOG.md, test evid
 
 ### Sprint 4 — white-label foundation (PR under review)
 - [ ] Add single-installation owner GUI branding, validated CSS colors, shared branding across login/dashboard/report layouts, privilege checks, migration and regression tests. Do not claim per-tenant branding or email theming yet.
+
+### Sprint 4 — branded report files (PR under review)
+- [ ] Verify branded printable HTML, working HTML download, filename safety, CSV schema compatibility and report authorization in Django CI; existing LAN preview unchanged.

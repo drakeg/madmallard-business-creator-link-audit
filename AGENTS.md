@@ -45,3 +45,5 @@ Invitation acceptance additionally requires an anonymous session. Keep token-bea
 
 ## White-label presentation
 Keep deployment-wide brand settings database-backed and owner-editable through the GUI, with shared templates rather than project-specific hardcoded names. Validate CSS values server-side and rely on Django escaping for text; do not render arbitrary HTML/CSS or fetch external brand assets. Preserve legal notices and audit changes. The initial setting is installation-wide; do not claim independently scoped per-customer themes until tenant routing exists.
+
+Reports and downloaded HTML must honor validated single-installation white-label text. Keep existing CSV headers and column order compatible; sanitize only output filenames, never original affiliate/source URLs. Preserve customer access control on every download and verify both printable and downloaded HTML views.

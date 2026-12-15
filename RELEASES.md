@@ -56,3 +56,5 @@ No application release or public open-source license has been created.
 - Unreleased (review pending): refuse creator invitation signup within an authenticated session; no-store/no-referrer headers across invitation acceptance and invalid-token templates.
 
 - Unreleased (in review): database-backed installation-wide white-label branding with superuser GUI, validated theme colors, app names and footer; existing data preserved, no outbound email or MFA changes.
+
+- Unreleased (PR review): branded report heading/footer and safe downloaded HTML/CSV filenames, replacing a nonfunctional print-page HTML-download control while keeping existing CSV schema and report isolation.

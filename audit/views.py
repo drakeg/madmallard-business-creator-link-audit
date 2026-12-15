@@ -168,7 +168,12 @@ def export(request,pk):
     if request.GET.get('format')=='html':
         results=list(results)
         for item in results: item.explanation=explain(item)
-        return render(request,'audit/print.html',{'scan':scan,'results':results,'codes':scan.project.discount_codes.prefetch_related('sources').order_by('status','code')})
+        response=render(request,'audit/print.html',{'scan':scan,'results':results,'codes':scan.project.discount_codes.prefetch_related('sources').order_by('status','code')})
+        if request.GET.get('download')=='1':
+            from .branding import branded_report_stem
+            response['Content-Disposition']=f'attachment; filename="{branded_report_stem(scan.pk)}.html"'
+        response['X-Content-Type-Options']='nosniff'
+        return response
     class Echo:
         def write(self,value): return value
     def safe(value):
@@ -184,7 +189,8 @@ def export(request,pk):
             explanation=explain(r)
             yield writer.writerow([safe(v) for v in [scan.project.name,scan.project.customer.name,s.title,s.original_url,s.content,s.codes,r.link.url,r.tested_url,r.link.affiliate_parameters,r.category,r.status,json.dumps(r.chain),r.final_url,r.checked_at.isoformat(),r.reason,r.manual_status,r.notes,r.replacement,r.reviewed_by,r.reviewed_at,scan.baseline_id,r.previous_category,r.previous_status,explanation["assessment"],explanation["action"],explanation["redirect_count"],explanation["final_parameters"],register]])
     response=StreamingHttpResponse(rows(),content_type='text/csv; charset=utf-8')
-    response['Content-Disposition']=f'attachment; filename="audit-{scan.pk}.csv"'
+    from .branding import branded_report_stem
+    response['Content-Disposition']=f'attachment; filename="{branded_report_stem(scan.pk)}.csv"'
     return response
 
 @login_required
