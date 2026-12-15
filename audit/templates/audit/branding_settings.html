@@ -1,0 +1,6 @@
+{% extends 'audit/base.html' %}{% block content %}
+<p class="eyebrow">Owner administration</p><h1>White-label branding</h1>
+<p>Changes apply across this installation's pages, sign-in, invitations and printable reports. The default branding can be restored by editing these fields. The application license and third-party notices remain independently applicable.</p>
+<section class="card"><form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">Save branding</button></form></section>
+<p class="muted">Logo uploads, per-customer themes, custom domains and branded outbound email require separate implementation and verification.</p>
+{% endblock %}

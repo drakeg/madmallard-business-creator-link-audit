@@ -116,3 +116,7 @@ See [docs/BACKLOG.md](docs/BACKLOG.md) for historical delivered work and unresol
 ## Invitation follow-up: prevent mixed authenticated identities
 - Block signed-in users from accepting bearer invitation links into a second account; require sign-out before signup. Mark both normal and invalid invitation pages no-store/no-referrer so token-bearing URLs do not leak through cache or referrer headers. Add tests for admin, staff and creator sessions, validation failure and expiry.
 - Still pending: externally verified HTTPS/identity proof and browser walkthrough; retain disabled email/MFA.
+
+## White-label branding foundation (Sprint 4)
+- Owner-only GUI configures a single installation's product name, company name, tagline, brand mark, safe hex colors and footer copy, persisted in SQLite and applied by a shared template context. Settings are escaped, validated, and audited; no env-file edits required.
+- Follow-ups: verified same-origin logo uploads, branded printable/export metadata, per-tenant themes if one installation hosts multiple independently branded customers, custom domains, email templates after delivery verification, licensing/third-party notices.

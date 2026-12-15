@@ -46,3 +46,6 @@ After each sprint, record verified completion here, update BACKLOG.md, test evid
 
 ### Sprint 2 follow-up — invitation session and cache guard
 - [ ] CI verify signed-in invitation refusal, pending invite preservation, no-store/no-referrer for acceptance and invalid-state pages. HTTPS/public production not claimed.
+
+### Sprint 4 — white-label foundation (PR under review)
+- [ ] Add single-installation owner GUI branding, validated CSS colors, shared branding across login/dashboard/report layouts, privilege checks, migration and regression tests. Do not claim per-tenant branding or email theming yet.

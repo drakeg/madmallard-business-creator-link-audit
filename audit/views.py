@@ -688,3 +688,24 @@ def discount_code(request,pk):
         messages.success(request,'Discount code review saved. No checkout, code entry or purchase was performed.')
         return redirect('project',pk=record.project_id)
     return render(request,'audit/discount_code.html',{'code':record,'form':form})
+
+@login_required
+@never_cache
+def branding_settings(request):
+    """Superuser-only database settings, never a shell/environment requirement."""
+    if not request.user.is_superuser:
+        return HttpResponseForbidden("Only the owner can change site branding.")
+    from .models import SiteBranding
+    from .forms_branding import SiteBrandingForm
+    branding = SiteBranding.objects.filter(pk=1).first() or SiteBranding(pk=1)
+    form = SiteBrandingForm(request.POST or None, instance=branding)
+    if request.method == "POST" and form.is_valid():
+        with transaction.atomic():
+            form.save()
+            AdminActionLog.objects.create(
+                action_type="settings_changed", performed_by=request.user,
+                details="White-label presentation settings updated; no secrets or customer records changed."
+            )
+        messages.success(request, "Branding updated.")
+        return redirect("branding_settings")
+    return render(request, "audit/branding_settings.html", {"form": form})
