@@ -62,3 +62,5 @@ No application release or public open-source license has been created.
 - Unreleased (PR review): owner-managed small PNG logo persisted in SQLite and served same-origin, with validation and shared header/print integration. No SMTP/MFA changes and no verified LAN rollout.
 
 - Unreleased (PR review): downloaded printable HTML retains the configured PNG logo offline without relying on the running server; online pages continue using same-origin PNG endpoint.
+
+- Unreleased (PR review): configured product branding on Quick Review action CSV downloads without changing export columns, records, or default filenames.

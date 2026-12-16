@@ -49,3 +49,10 @@ def embedded_logo_src():
     if len(image) > 96 * 1024:
         return ""
     return "data:image/png;base64," + base64.b64encode(bytes(image)).decode("ascii")
+
+def branded_action_stem(scan_id):
+    """Brand action-queue downloads without changing CSV schema or data."""
+    report_stem = branded_report_stem(scan_id)
+    if report_stem == f"audit-{scan_id}":
+        return f"creator-actions-{scan_id}"
+    return f"{report_stem}-actions"

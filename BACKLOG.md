@@ -132,3 +132,7 @@ See [docs/BACKLOG.md](docs/BACKLOG.md) for historical delivered work and unresol
 ## Offline white-label HTML report (Sprint 4)
 - Standalone downloaded HTML now embeds the installation's already-validated PNG as a bounded data URI in header and report body, avoiding broken relative logo URLs when shared offline. Online pages retain the same-origin image endpoint. Tenant-scoped download authorization and legacy no-logo behavior are tested.
 - Pending: vendor attribution notice verification in offline packages, other links/assets needed for genuinely standalone interaction, multi-tenant brand resolution and branded action exports.
+
+## Sprint 4 — branded action queue export
+- Use existing sanitized product-name file stem for Quick Review CSV action exports; preserve default filename, exact CSV schema, source/affiliate values. Add filename, schema, and tenant permission regressions.
+- Next: independent tenant branding, accessible legal notices and offline report attribution.

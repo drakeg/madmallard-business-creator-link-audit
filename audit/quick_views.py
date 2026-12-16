@@ -59,7 +59,8 @@ def export_unique_actions(request,pk):
     if selected not in buckets:
         return HttpResponseBadRequest("Unknown review filter")
     response=HttpResponse(content_type="text/csv; charset=utf-8")
-    response["Content-Disposition"]=f'attachment; filename="creator-actions-{scan.pk}.csv"'
+    from .branding import branded_action_stem
+    response["Content-Disposition"]=f'attachment; filename="{branded_action_stem(scan.pk)}.csv"'
     writer=csv.writer(response)
     writer.writerow([
         "priority","review_bucket","recommended_creator_action","evidence_summary",
