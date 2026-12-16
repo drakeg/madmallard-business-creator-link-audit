@@ -53,3 +53,6 @@ White-label logos: permit only bounded, checksum-verified, non-interlaced 8-bit 
 For saved/offline printable HTML, embed only validated, bounded PNG bytes via a base64 data URI; never embed arbitrary uploaded SVG/HTML or remote image content. Keep normal online pages using the same-origin logo route and preserve tenant authorization for report downloads.
 
 When branding action-list CSV files, use the existing sanitized branded_report_stem; keep the default creator-actions filename for compatibility and never add branding rows/columns to exports used by downstream scripts.
+
+## Customer branding and legal transparency
+The root application LICENSE is MIT; no proprietary-only assertions may contradict that file. Every redistributable customer-branded application must retain the copyright and permission notice plus third-party license obligations. Keep the public notice screen accessible without login and embed canonical LICENSE/THIRD_PARTY_NOTICES.md in downloaded HTML where redistributed. Never claim a complete dependency/SBOM legal review until verified.

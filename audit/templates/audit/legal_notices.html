@@ -1,0 +1,7 @@
+{% extends 'audit/base.html' %}{% block content %}
+<p class="eyebrow">Legal information</p><h1>Legal &amp; open-source notices</h1>
+<p>The workspace appearance can be customized without changing the application's MIT copyright and permission notice or upstream license obligations.</p>
+<section class="card"><h2>Application license (MIT)</h2><pre>{{ application_license }}</pre></section>
+<section class="card"><h2>Third-party notices</h2><pre>{{ third_party_notices }}</pre></section>
+<p class="muted">License files for redistributed dependencies are included in the software distribution. This page is informational; a complete transitive licensing review remains a release requirement.</p>
+{% endblock %}

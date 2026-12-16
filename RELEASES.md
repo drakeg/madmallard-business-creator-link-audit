@@ -64,3 +64,5 @@ No application release or public open-source license has been created.
 - Unreleased (PR review): downloaded printable HTML retains the configured PNG logo offline without relying on the running server; online pages continue using same-origin PNG endpoint.
 
 - Unreleased (PR review): configured product branding on Quick Review action CSV downloads without changing export columns, records, or default filenames.
+
+- Unreleased (PR review): public Legal & open-source notices page and attribution embedded into downloaded HTML; correct stale proprietary statement to match root MIT LICENSE. Full transitive license review still pending.
