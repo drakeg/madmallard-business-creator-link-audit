@@ -17,7 +17,8 @@ def branding_context(request):
     except Exception:
         # Migrations may not yet exist during a new installation.
         site_branding = None
-    return {"site_branding": site_branding or DEFAULTS}
+    configured_logo = SiteBranding.objects.filter(pk=1).exclude(logo_png=b"").exists() if site_branding else False
+    return {"site_branding": site_branding or DEFAULTS, "site_branding_has_logo": configured_logo}
 
 def branded_report_stem(scan_id):
     """Use safe ASCII file names for local customer-branded report downloads."""

@@ -58,6 +58,7 @@ urlpatterns=[
     path('admin/logs/export/',views.export_admin_logs,name='export_admin_logs'),
 
     path('admin/branding/',views.branding_settings,name='branding_settings'),
+    path('branding/logo.png',views.branding_logo,name='branding_logo'),
 
     # Profile and accounts (unchanged)
     path('profile/',views.profile,name='profile'),

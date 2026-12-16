@@ -58,3 +58,5 @@ No application release or public open-source license has been created.
 - Unreleased (in review): database-backed installation-wide white-label branding with superuser GUI, validated theme colors, app names and footer; existing data preserved, no outbound email or MFA changes.
 
 - Unreleased (PR review): branded report heading/footer and safe downloaded HTML/CSV filenames, replacing a nonfunctional print-page HTML-download control while keeping existing CSV schema and report isolation.
+
+- Unreleased (PR review): owner-managed small PNG logo persisted in SQLite and served same-origin, with validation and shared header/print integration. No SMTP/MFA changes and no verified LAN rollout.
