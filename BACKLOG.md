@@ -120,3 +120,7 @@ See [docs/BACKLOG.md](docs/BACKLOG.md) for historical delivered work and unresol
 ## White-label branding foundation (Sprint 4)
 - Owner-only GUI configures a single installation's product name, company name, tagline, brand mark, safe hex colors and footer copy, persisted in SQLite and applied by a shared template context. Settings are escaped, validated, and audited; no env-file edits required.
 - Follow-ups: verified same-origin logo uploads, branded printable/export metadata, per-tenant themes if one installation hosts multiple independently branded customers, custom domains, email templates after delivery verification, licensing/third-party notices.
+
+## White-label follow-up — export and printable report branding
+- Printable report includes the configured company/product name, tagline and footer while preserving evidence and caveats. Replace nonfunctional Download HTML JavaScript button with an actual same-origin file download. Full CSV and HTML filenames incorporate sanitized product branding when customized; default CSV names and columns remain unchanged. New tests cover exports and tenant access.
+- Pending: logo upload, downloadable action-queue naming, legal attribution notice page, per-tenant branding and actual end-to-end print QA.

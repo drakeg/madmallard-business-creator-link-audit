@@ -18,3 +18,16 @@ def branding_context(request):
         # Migrations may not yet exist during a new installation.
         site_branding = None
     return {"site_branding": site_branding or DEFAULTS}
+
+def branded_report_stem(scan_id):
+    """Use safe ASCII file names for local customer-branded report downloads."""
+    from django.utils.text import slugify
+    try:
+        name = SiteBranding.objects.filter(pk=1).values_list("product_name", flat=True).first()
+    except Exception:
+        name = None
+    # Preserve historical default filenames for scripts and existing integrations.
+    if not name or name == DEFAULTS["product_name"]:
+        return f"audit-{scan_id}"
+    slug = slugify(name, allow_unicode=False)[:48].strip("-")
+    return f"{slug or 'audit'}-{scan_id}"
