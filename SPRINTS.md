@@ -64,3 +64,6 @@ After each sprint, record verified completion here, update BACKLOG.md, test evid
 
 ### Sprint 4 — visible licensing and redistribution notices (PR under review)
 - [ ] Validate public notices, MIT/application attribution, third-party notices, branded UI accessibility and downloadable HTML preservation in CI. Do not claim full license clearance or deployed LAN verification.
+
+### Sprint 4 — first tenant-specific report branding (PR review)
+- [ ] Verify admin-only per-customer settings, safe theme colors, audit trail, source-scoped report/print rendering, reset/default fallback and no cross-customer leaks. Requires migration 0011 and verified backup before LAN rollout.

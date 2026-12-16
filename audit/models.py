@@ -275,3 +275,17 @@ class SiteBranding(models.Model):
 
     def __str__(self):
         return self.product_name
+
+class CustomerBranding(models.Model):
+    """Opt-in customer report branding; never selected from untrusted query parameters."""
+    customer = models.OneToOneField(Customer, on_delete=models.CASCADE, related_name="report_branding")
+    product_name = models.CharField(max_length=80)
+    organization_name = models.CharField(max_length=100)
+    tagline = models.CharField(max_length=140, blank=True)
+    brand_mark = models.CharField(max_length=4, default="◈")
+    primary_color = models.CharField(max_length=7, default="#155e50")
+    header_color = models.CharField(max_length=7, default="#123d36")
+    footer_text = models.CharField(max_length=200, blank=True)
+
+    def __str__(self):
+        return f"Report brand for {self.customer.name}"

@@ -1,0 +1,9 @@
+{% extends 'audit/base.html' %}{% block content %}
+<p class="eyebrow">Owner administration / Customer reports</p>
+<h1>Report branding for {{ customer.name }}</h1>
+<p class="muted">This theme applies only to reports for projects belonging to this customer. It does not change login, the shared dashboard, other customers or application legal notices.</p>
+<section class="card"><form method="post">{% csrf_token %}{{ form.as_p }}<button type="submit">Save report branding</button></form></section>
+{% if has_custom_brand %}<section class="card"><h2>Restore installation defaults</h2>
+<form method="post">{% csrf_token %}<input type="hidden" name="action" value="reset"><button type="submit" class="secondary">Remove customer override</button></form></section>{% endif %}
+<p class="muted">Customer-specific logo uploads and branded CSV filenames are not included in this first tenant-scoped release. Legal notices are preserved.</p>
+{% endblock %}
