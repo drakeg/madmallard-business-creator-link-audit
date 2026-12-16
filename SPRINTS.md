@@ -58,3 +58,6 @@ After each sprint, record verified completion here, update BACKLOG.md, test evid
 
 ### Sprint 4 — offline branded HTML report
 - [ ] Verify self-contained PNG in downloaded report, unchanged online same-origin logo delivery, no-logo handling and tenant authorization in CI before merge.
+
+### Sprint 4 — branded CSV action queue
+- [ ] Verify customized action filenames, stable legacy CSV headers/data and tenant isolation with Django CI; no schema or deployment changes.

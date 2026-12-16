@@ -51,3 +51,5 @@ Reports and downloaded HTML must honor validated single-installation white-label
 White-label logos: permit only bounded, checksum-verified, non-interlaced 8-bit RGB/RGBA PNG files stored in SiteBranding; reject SVG, remote assets, arbitrary user filenames and image metadata chunks. Serve only as image/png with no-sniff and no-store. Require a verified SQLite backup and migration 0010 before LAN deployment; preserve the original data volume.
 
 For saved/offline printable HTML, embed only validated, bounded PNG bytes via a base64 data URI; never embed arbitrary uploaded SVG/HTML or remote image content. Keep normal online pages using the same-origin logo route and preserve tenant authorization for report downloads.
+
+When branding action-list CSV files, use the existing sanitized branded_report_stem; keep the default creator-actions filename for compatibility and never add branding rows/columns to exports used by downstream scripts.
