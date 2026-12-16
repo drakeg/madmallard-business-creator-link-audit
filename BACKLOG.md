@@ -124,3 +124,7 @@ See [docs/BACKLOG.md](docs/BACKLOG.md) for historical delivered work and unresol
 ## White-label follow-up — export and printable report branding
 - Printable report includes the configured company/product name, tagline and footer while preserving evidence and caveats. Replace nonfunctional Download HTML JavaScript button with an actual same-origin file download. Full CSV and HTML filenames incorporate sanitized product branding when customized; default CSV names and columns remain unchanged. New tests cover exports and tenant access.
 - Pending: logo upload, downloadable action-queue naming, legal attribution notice page, per-tenant branding and actual end-to-end print QA.
+
+## White-label secure logo (Sprint 4)
+- Add owner-only uploaded raster logo, validated PNG chunks/checksums/dimensions/decompressed size; no SVG or externally hosted image and no new dependencies. Store bytes with branding in persistent SQLite, stream same-origin via dedicated no-store PNG endpoint, show on shared nav and printed reports. Regression coverage for invalid inputs and unauthorized mutation.
+- Next: portable downloaded HTML with embedded logo, per-tenant themes, brand-aware remaining exports, migration/backup verification on LAN before deployment.

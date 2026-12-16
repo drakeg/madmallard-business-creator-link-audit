@@ -704,6 +704,28 @@ def branding_settings(request):
     from .models import SiteBranding
     from .forms_branding import SiteBrandingForm
     branding = SiteBranding.objects.filter(pk=1).first() or SiteBranding(pk=1)
+    if request.method == "POST" and request.POST.get("action") in ("upload_logo", "remove_logo"):
+        if request.POST.get("action") == "upload_logo":
+            from .logo_validation import validate_logo_png, MAX_BYTES
+            from django.core.exceptions import ValidationError
+            uploaded = request.FILES.get("logo")
+            if not uploaded or uploaded.size > MAX_BYTES:
+                return HttpResponseBadRequest("Choose a PNG logo no larger than 96 KB.")
+            try:
+                data = validate_logo_png(uploaded.read(MAX_BYTES + 1))
+            except ValidationError as exc:
+                return HttpResponseBadRequest("; ".join(exc.messages))
+        else:
+            data = b""
+        with transaction.atomic():
+            branding.logo_png = data
+            branding.save()
+            AdminActionLog.objects.create(
+                action_type="settings_changed", performed_by=request.user,
+                details="Installation branding logo uploaded." if data else "Installation branding logo removed.",
+            )
+        messages.success(request, "Branding logo updated.")
+        return redirect("branding_settings")
     form = SiteBrandingForm(request.POST or None, instance=branding)
     if request.method == "POST" and form.is_valid():
         with transaction.atomic():
@@ -715,3 +737,16 @@ def branding_settings(request):
         messages.success(request, "Branding updated.")
         return redirect("branding_settings")
     return render(request, "audit/branding_settings.html", {"form": form})
+
+def branding_logo(request):
+    """Serve approved same-origin raster bytes with an immutable content type."""
+    from .models import SiteBranding
+    from django.http import HttpResponseNotFound
+    image = SiteBranding.objects.filter(pk=1).values_list("logo_png", flat=True).first()
+    if not image:
+        return HttpResponseNotFound("No configured logo.")
+    response = HttpResponse(bytes(image), content_type="image/png")
+    response["Cache-Control"] = "no-store"
+    response["X-Content-Type-Options"] = "nosniff"
+    response["Content-Security-Policy"] = "default-src 'none'; sandbox"
+    return response

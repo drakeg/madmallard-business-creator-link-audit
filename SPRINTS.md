@@ -52,3 +52,6 @@ After each sprint, record verified completion here, update BACKLOG.md, test evid
 
 ### Sprint 4 — branded report files (PR under review)
 - [ ] Verify branded printable HTML, working HTML download, filename safety, CSV schema compatibility and report authorization in Django CI; existing LAN preview unchanged.
+
+### Sprint 4 — brand logo upload (PR review)
+- [ ] Verify validated small PNG upload and replace/remove through owner UI, correct no-sniff image response, print/header integration, tenant-safe privileges and database migration in CI. Preserve LAN volume and back it up before applying migration.

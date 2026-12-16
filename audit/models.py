@@ -267,6 +267,7 @@ class SiteBranding(models.Model):
     primary_color = models.CharField(max_length=7, default="#155e50")
     header_color = models.CharField(max_length=7, default="#123d36")
     footer_text = models.CharField(max_length=200, blank=True)
+    logo_png = models.BinaryField(blank=True, default=bytes)
 
     def save(self, *args, **kwargs):
         self.pk = 1
