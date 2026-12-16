@@ -55,3 +55,6 @@ After each sprint, record verified completion here, update BACKLOG.md, test evid
 
 ### Sprint 4 — brand logo upload (PR review)
 - [ ] Verify validated small PNG upload and replace/remove through owner UI, correct no-sniff image response, print/header integration, tenant-safe privileges and database migration in CI. Preserve LAN volume and back it up before applying migration.
+
+### Sprint 4 — offline branded HTML report
+- [ ] Verify self-contained PNG in downloaded report, unchanged online same-origin logo delivery, no-logo handling and tenant authorization in CI before merge.

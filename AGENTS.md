@@ -49,3 +49,5 @@ Keep deployment-wide brand settings database-backed and owner-editable through t
 Reports and downloaded HTML must honor validated single-installation white-label text. Keep existing CSV headers and column order compatible; sanitize only output filenames, never original affiliate/source URLs. Preserve customer access control on every download and verify both printable and downloaded HTML views.
 
 White-label logos: permit only bounded, checksum-verified, non-interlaced 8-bit RGB/RGBA PNG files stored in SiteBranding; reject SVG, remote assets, arbitrary user filenames and image metadata chunks. Serve only as image/png with no-sniff and no-store. Require a verified SQLite backup and migration 0010 before LAN deployment; preserve the original data volume.
+
+For saved/offline printable HTML, embed only validated, bounded PNG bytes via a base64 data URI; never embed arbitrary uploaded SVG/HTML or remote image content. Keep normal online pages using the same-origin logo route and preserve tenant authorization for report downloads.

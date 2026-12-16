@@ -18,7 +18,12 @@ def branding_context(request):
         # Migrations may not yet exist during a new installation.
         site_branding = None
     configured_logo = SiteBranding.objects.filter(pk=1).exclude(logo_png=b"").exists() if site_branding else False
-    return {"site_branding": site_branding or DEFAULTS, "site_branding_has_logo": configured_logo}
+    from django.urls import reverse
+    return {
+        "site_branding": site_branding or DEFAULTS,
+        "site_branding_has_logo": configured_logo,
+        "site_branding_logo_src": reverse("branding_logo") if configured_logo else "",
+    }
 
 def branded_report_stem(scan_id):
     """Use safe ASCII file names for local customer-branded report downloads."""
@@ -32,3 +37,15 @@ def branded_report_stem(scan_id):
         return f"audit-{scan_id}"
     slug = slugify(name, allow_unicode=False)[:48].strip("-")
     return f"{slug or 'audit'}-{scan_id}"
+
+def embedded_logo_src():
+    """Return a self-contained, trusted raster logo for downloaded HTML only."""
+    import base64
+    image = SiteBranding.objects.filter(pk=1).values_list("logo_png", flat=True).first()
+    if not image:
+        return ""
+    # Uploaded logos have already passed strict PNG verification. Keep a hard
+    # bound on encoded data to avoid accidentally bloating saved reports.
+    if len(image) > 96 * 1024:
+        return ""
+    return "data:image/png;base64," + base64.b64encode(bytes(image)).decode("ascii")
