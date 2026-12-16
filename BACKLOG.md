@@ -136,3 +136,8 @@ See [docs/BACKLOG.md](docs/BACKLOG.md) for historical delivered work and unresol
 ## Sprint 4 — branded action queue export
 - Use existing sanitized product-name file stem for Quick Review CSV action exports; preserve default filename, exact CSV schema, source/affiliate values. Add filename, schema, and tenant permission regressions.
 - Next: independent tenant branding, accessible legal notices and offline report attribution.
+
+## Sprint 4 — legal notice visibility and offline redistribution
+- Correct outdated proprietary-license claim: root LICENSE is MIT; preserve project copyright/permission, and keep upstream notices in THIRD_PARTY_NOTICES.md.
+- Public, branded legal notices page reads packaged canonical LICENSE and THIRD_PARTY_NOTICES.md and is linked from global footer. Downloaded standalone HTML carries those same notices as non-printing text so offline redistribution does not omit attribution. Add public/anonymous and tenant-scoped report regressions.
+- Pending: full transitive dependency, Rust and OS license/SBOM verification before commercial redistribution; multi-tenant branding.

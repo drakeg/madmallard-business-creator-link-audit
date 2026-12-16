@@ -20,6 +20,7 @@ urlpatterns=[
     # Dashboard and main views (unchanged)
     path('',views.dashboard,name='dashboard'),
     path('health/',views.health),
+    path('legal/notices/',views.legal_notices,name='legal_notices'),
 
     # Authentication (unchanged + new password reset)
     path('login/',views.login_view,name='login'),

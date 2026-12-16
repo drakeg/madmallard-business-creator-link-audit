@@ -1,13 +1,15 @@
 # Third-party notices
 
-This proprietary application is © 2026 Mad Mallard Solutions. No open-source grant
-for the application itself is implied. Third-party components retain their own terms.
+This application is distributed under the MIT License (see `LICENSE`), with
+copyright © 2026 Greg Drake / Mad Mallard. Redistribution must retain the
+copyright and permission notice. Customer white-label branding does not replace
+that legal requirement. Third-party components retain their own license terms.
 
 ## Lychee
 Lychee 0.24.2, copyright (c) 2022 The lychee maintainers.
 https://github.com/lycheeverse/lychee — dual Apache-2.0 OR MIT. This distribution elects
 the MIT option. Full unmodified MIT and Apache license texts are included under
-`third_party/lychee/`; the user interface credits Lychee in every page footer.
+`third_party/lychee/`; the application's public Legal & open-source notices page credits Lychee.
 
 MIT permits use, modification, distribution, sublicensing and sale, with the copyright
 and permission notice retained. It provides no warranty. No proprietary edition, API

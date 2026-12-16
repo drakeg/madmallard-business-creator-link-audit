@@ -172,7 +172,9 @@ def export(request,pk):
         context={'scan':scan,'results':results,'codes':scan.project.discount_codes.prefetch_related('sources').order_by('status','code')}
         if downloading:
             from .branding import embedded_logo_src
+            from .legal import legal_texts
             context['site_branding_logo_src']=embedded_logo_src()
+            context.update(legal_texts())
         response=render(request,'audit/print.html',context)
         if downloading:
             from .branding import branded_report_stem
@@ -755,3 +757,8 @@ def branding_logo(request):
     response["X-Content-Type-Options"] = "nosniff"
     response["Content-Security-Policy"] = "default-src 'none'; sandbox"
     return response
+
+def legal_notices(request):
+    """Public legal and upstream license disclosures, independent of branding."""
+    from .legal import legal_texts
+    return render(request, "audit/legal_notices.html", legal_texts())

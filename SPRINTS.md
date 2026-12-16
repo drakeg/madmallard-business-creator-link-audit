@@ -61,3 +61,6 @@ After each sprint, record verified completion here, update BACKLOG.md, test evid
 
 ### Sprint 4 — branded CSV action queue
 - [ ] Verify customized action filenames, stable legacy CSV headers/data and tenant isolation with Django CI; no schema or deployment changes.
+
+### Sprint 4 — visible licensing and redistribution notices (PR under review)
+- [ ] Validate public notices, MIT/application attribution, third-party notices, branded UI accessibility and downloadable HTML preservation in CI. Do not claim full license clearance or deployed LAN verification.
