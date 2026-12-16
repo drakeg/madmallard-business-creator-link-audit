@@ -168,8 +168,13 @@ def export(request,pk):
     if request.GET.get('format')=='html':
         results=list(results)
         for item in results: item.explanation=explain(item)
-        response=render(request,'audit/print.html',{'scan':scan,'results':results,'codes':scan.project.discount_codes.prefetch_related('sources').order_by('status','code')})
-        if request.GET.get('download')=='1':
+        downloading=request.GET.get('download')=='1'
+        context={'scan':scan,'results':results,'codes':scan.project.discount_codes.prefetch_related('sources').order_by('status','code')}
+        if downloading:
+            from .branding import embedded_logo_src
+            context['site_branding_logo_src']=embedded_logo_src()
+        response=render(request,'audit/print.html',context)
+        if downloading:
             from .branding import branded_report_stem
             response['Content-Disposition']=f'attachment; filename="{branded_report_stem(scan.pk)}.html"'
         response['X-Content-Type-Options']='nosniff'

@@ -60,3 +60,5 @@ No application release or public open-source license has been created.
 - Unreleased (PR review): branded report heading/footer and safe downloaded HTML/CSV filenames, replacing a nonfunctional print-page HTML-download control while keeping existing CSV schema and report isolation.
 
 - Unreleased (PR review): owner-managed small PNG logo persisted in SQLite and served same-origin, with validation and shared header/print integration. No SMTP/MFA changes and no verified LAN rollout.
+
+- Unreleased (PR review): downloaded printable HTML retains the configured PNG logo offline without relying on the running server; online pages continue using same-origin PNG endpoint.

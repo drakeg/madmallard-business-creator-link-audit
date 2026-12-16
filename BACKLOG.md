@@ -128,3 +128,7 @@ See [docs/BACKLOG.md](docs/BACKLOG.md) for historical delivered work and unresol
 ## White-label secure logo (Sprint 4)
 - Add owner-only uploaded raster logo, validated PNG chunks/checksums/dimensions/decompressed size; no SVG or externally hosted image and no new dependencies. Store bytes with branding in persistent SQLite, stream same-origin via dedicated no-store PNG endpoint, show on shared nav and printed reports. Regression coverage for invalid inputs and unauthorized mutation.
 - Next: portable downloaded HTML with embedded logo, per-tenant themes, brand-aware remaining exports, migration/backup verification on LAN before deployment.
+
+## Offline white-label HTML report (Sprint 4)
+- Standalone downloaded HTML now embeds the installation's already-validated PNG as a bounded data URI in header and report body, avoiding broken relative logo URLs when shared offline. Online pages retain the same-origin image endpoint. Tenant-scoped download authorization and legacy no-logo behavior are tested.
+- Pending: vendor attribution notice verification in offline packages, other links/assets needed for genuinely standalone interaction, multi-tenant brand resolution and branded action exports.
