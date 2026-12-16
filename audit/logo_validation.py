@@ -7,7 +7,7 @@ import struct
 import zlib
 from django.core.exceptions import ValidationError
 
-SIGNATURE = b"\\x89PNG\\r\\n\\x1a\\n"
+SIGNATURE = b"\x89PNG\r\n\x1a\n"
 MAX_BYTES = 96 * 1024
 MAX_DIMENSION = 512
 MAX_PIXELS = 512 * 512
