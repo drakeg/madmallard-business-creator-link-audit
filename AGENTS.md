@@ -56,3 +56,6 @@ When branding action-list CSV files, use the existing sanitized branded_report_s
 
 ## Customer branding and legal transparency
 The root application LICENSE is MIT; no proprietary-only assertions may contradict that file. Every redistributable customer-branded application must retain the copyright and permission notice plus third-party license obligations. Keep the public notice screen accessible without login and embed canonical LICENSE/THIRD_PARTY_NOTICES.md in downloaded HTML where redistributed. Never claim a complete dependency/SBOM legal review until verified.
+
+## Tenant-specific report branding
+Resolve customer branding only from an already-authorized project/scan customer foreign key; never trust a querystring customer ID for report themes. CustomerBranding overrides shared report presentation only: do not silently rebrand login or cross-tenant dashboard for users with multiple memberships. Keep custom tenant styles strictly validated and legal notices preserved. Require backup and migration 0011 check before LAN rollout.

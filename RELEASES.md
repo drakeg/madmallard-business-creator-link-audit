@@ -66,3 +66,5 @@ No application release or public open-source license has been created.
 - Unreleased (PR review): configured product branding on Quick Review action CSV downloads without changing export columns, records, or default filenames.
 
 - Unreleased (PR review): public Legal & open-source notices page and attribution embedded into downloaded HTML; correct stale proprietary statement to match root MIT LICENSE. Full transitive license review still pending.
+
+- Unreleased (PR review): optional per-customer report theme overrides via owner GUI, source-derived customer scoping and safe fallback, without changing shared login or the legal notices. Migration and production rollout not yet verified.

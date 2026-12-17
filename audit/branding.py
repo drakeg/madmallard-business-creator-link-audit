@@ -56,3 +56,17 @@ def branded_action_stem(scan_id):
     if report_stem == f"audit-{scan_id}":
         return f"creator-actions-{scan_id}"
     return f"{report_stem}-actions"
+
+def customer_report_context(customer):
+    """Resolve report-only presentation from a verified scan's customer FK."""
+    from .models import CustomerBranding
+    configured = CustomerBranding.objects.filter(customer=customer).values(*DEFAULTS).first()
+    if not configured:
+        return {}
+    # Prevent inadvertently exposing the installation owner's logo in a
+    # customer's report. Customer-specific logo uploads are a later sprint.
+    return {
+        "site_branding": configured,
+        "site_branding_has_logo": False,
+        "site_branding_logo_src": "",
+    }

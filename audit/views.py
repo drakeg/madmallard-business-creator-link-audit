@@ -140,7 +140,8 @@ def report(request,pk):
     outcome_summary=list(scan.results.values('category').annotate(count=Count('id')))
     for outcome in outcome_summary: outcome['label']=category_label(outcome['category'])
     category_choices=[{'value':c,'label':category_label(c)} for c in scan.results.values_list('category',flat=True).distinct()]
-    return render(request,'audit/report.html',{'scan':scan,'results':results,'categories':category_choices,'summary':outcome_summary,'destination_mismatches':scan.results.filter(manual_status='wrong_destination').count(),'reviewed':scan.results.exclude(manual_status='unreviewed').count(),'unique_link_count':scan.results.values('link__url').distinct().count(),'codes':scan.project.discount_codes.prefetch_related('sources').order_by('status','code'),'category':category,'review':review,'query':query,'sources':scan.project.sources.all()})
+    from .branding import customer_report_context
+    return render(request,'audit/report.html',{**customer_report_context(scan.project.customer), 'scan':scan,'results':results,'categories':category_choices,'summary':outcome_summary,'destination_mismatches':scan.results.filter(manual_status='wrong_destination').count(),'reviewed':scan.results.exclude(manual_status='unreviewed').count(),'unique_link_count':scan.results.values('link__url').distinct().count(),'codes':scan.project.discount_codes.prefetch_related('sources').order_by('status','code'),'category':category,'review':review,'query':query,'sources':scan.project.sources.all()})
 @login_required
 def review(request,pk):
     result=get_object_or_404(Result.objects.filter(scan__project__in=projects(request.user)).select_related('link__source','scan'),pk=pk)
@@ -169,11 +170,13 @@ def export(request,pk):
         results=list(results)
         for item in results: item.explanation=explain(item)
         downloading=request.GET.get('download')=='1'
-        context={'scan':scan,'results':results,'codes':scan.project.discount_codes.prefetch_related('sources').order_by('status','code')}
+        from .branding import customer_report_context
+        context={**customer_report_context(scan.project.customer), 'scan':scan,'results':results,'codes':scan.project.discount_codes.prefetch_related('sources').order_by('status','code')}
         if downloading:
             from .branding import embedded_logo_src
             from .legal import legal_texts
-            context['site_branding_logo_src']=embedded_logo_src()
+            if not context.get('site_branding'):
+                context['site_branding_logo_src']=embedded_logo_src()
             context.update(legal_texts())
         response=render(request,'audit/print.html',context)
         if downloading:
@@ -762,3 +765,43 @@ def legal_notices(request):
     """Public legal and upstream license disclosures, independent of branding."""
     from .legal import legal_texts
     return render(request, "audit/legal_notices.html", legal_texts())
+
+@login_required
+@never_cache
+def customer_report_branding(request, customer_id):
+    """Superuser-only control; customers cannot edit each other's branding."""
+    if not request.user.is_superuser:
+        return HttpResponseForbidden("Only the owner can configure customer report branding.")
+    from .models import CustomerBranding
+    from .forms_branding import CustomerBrandingForm
+    customer=get_object_or_404(Customer, pk=customer_id)
+    existing=CustomerBranding.objects.filter(customer=customer).first()
+    if request.method == "POST" and request.POST.get("action") == "reset":
+        with transaction.atomic():
+            deleted,_=CustomerBranding.objects.filter(customer=customer).delete()
+            if deleted:
+                AdminActionLog.objects.create(
+                    action_type="settings_changed", performed_by=request.user,
+                    target_customer=customer,
+                    details="Customer report branding reset to installation defaults.",
+                )
+        return redirect("customer_report_branding", customer_id=customer.pk)
+    initial={} if existing else {
+        "product_name":customer.name + " Audit",
+        "organization_name":customer.name,
+    }
+    form=CustomerBrandingForm(request.POST or None, instance=existing, initial=initial)
+    if request.method == "POST" and form.is_valid():
+        with transaction.atomic():
+            record=form.save(commit=False)
+            record.customer=customer
+            record.save()
+            AdminActionLog.objects.create(
+                action_type="settings_changed", performed_by=request.user,
+                target_customer=customer,
+                details="Customer report branding updated without changing source data.",
+            )
+        return redirect("customer_report_branding", customer_id=customer.pk)
+    return render(request,"audit/customer_report_branding.html",{
+        "customer":customer,"form":form,"has_custom_brand":bool(existing),
+    })

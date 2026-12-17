@@ -141,3 +141,7 @@ See [docs/BACKLOG.md](docs/BACKLOG.md) for historical delivered work and unresol
 - Correct outdated proprietary-license claim: root LICENSE is MIT; preserve project copyright/permission, and keep upstream notices in THIRD_PARTY_NOTICES.md.
 - Public, branded legal notices page reads packaged canonical LICENSE and THIRD_PARTY_NOTICES.md and is linked from global footer. Downloaded standalone HTML carries those same notices as non-printing text so offline redistribution does not omit attribution. Add public/anonymous and tenant-scoped report regressions.
 - Pending: full transitive dependency, Rust and OS license/SBOM verification before commercial redistribution; multi-tenant branding.
+
+## Sprint 4 — customer-scoped report brand overrides
+- Separate optional CustomerBranding rows let a superuser configure each organization's report product/company/title/theme/footer, with per-customer ownership derived from a validated Scan → Project → Customer relationship. All report renders use the scoped theme; an installation-default fallback preserves existing behavior. Privilege, CSS, audit, reset and report isolation tests included.
+- **Explicitly not yet included:** per-tenant login/domain themes, report logos, tenant-branded CSV filenames or authenticated shared navigation, which can be ambiguous for users belonging to multiple customers. Never select customer from query parameters. Preserve shared MIT/upstream notices.
